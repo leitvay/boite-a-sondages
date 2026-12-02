@@ -301,6 +301,18 @@ body{font-family:var(--font);font-weight:500;-webkit-font-smoothing:antialiased}
 .sv-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media (max-width:600px){.sv-jarod-over{font-size:10px;letter-spacing:.08em}.sv-jarod{padding:22px 20px 24px;border-radius:22px}.sv-jarod h2{font-size:23px}.sv-jarod p:not(.sv-jarod-over){font-size:14px}}
 
+/* logo Jarod cliquable : battement (3 fois) à la fermeture de l'accueil + flèche au survol */
+.sv-logolink{position:relative;transform-origin:right center}
+.sv-logolink::after{content:"↗";position:absolute;right:-6px;top:-12px;width:20px;height:20px;border-radius:50%;background:#33FF59;color:#000;font:700 12px/20px Montserrat,sans-serif;text-align:center;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+.sv-logolink:hover::after,.sv-logolink:focus-visible::after,.sv-logolink.sv-beat::after{opacity:1;transform:scale(1)}
+.sv-logolink:hover{opacity:1}
+.sv-logolink:hover .sv-logo{transform:scale(1.04)}
+.sv-logo{transition:transform .2s cubic-bezier(.2,.8,.2,1.2)}
+.sv-logolink.sv-beat{animation:sv-beat 1.8s ease-in-out 1}
+@keyframes sv-beat{0%,100%{transform:scale(1)}12%{transform:scale(1.12)}24%{transform:scale(1)}36%{transform:scale(1.12)}48%{transform:scale(1)}60%{transform:scale(1.12)}72%{transform:scale(1)}}
+@media (max-width:600px){.sv-logolink{transform-origin:left center}.sv-logolink::after{right:-14px}}
+@media (prefers-reduced-motion:reduce){.sv-logolink.sv-beat{animation:none}.sv-logo{transition:none}}
+
 </style>
 <script>try { history.scrollRestoration = 'manual'; } catch (e) {}</script>
 <script src="assets/d3.min.js"></script>
@@ -315,7 +327,7 @@ body{font-family:var(--font);font-weight:500;-webkit-font-smoothing:antialiased}
     </div>
     <p class="sv-modal-kick">Présentation</p>
     <h2 id="bienvenue-titre">Boîte à sondages</h2>
-    <p>Cette plateforme recense les intentions de vote au premier tour de l'élection présidentielle publiées depuis 2012. Pour chaque scrutin (2012, 2017, 2022), elle couvre les douze mois qui précèdent le vote et met en regard les estimations des instituts et les résultats officiels du premier tour.</p>
+    <p>La Boîte à sondages est un agrégateur interactif des intentions de vote au premier tour de la présidentielle publiées depuis 2012 : tous les sondages recensés, de tous les instituts, avec chaque hypothèse de candidatures testée. Pour 2012, 2017 et 2022, elle couvre les douze mois avant le vote et compare les estimations des instituts aux résultats officiels.</p>
     <p>Pour 2027, les données portent sur les enquêtes publiées depuis avril 2026 et sont actualisées à mesure que de nouveaux sondages paraissent, jusqu'au premier tour du 18 avril 2027.</p>
     <p>Elle a une vocation informative et non prévisionnelle : un sondage est une photographie de l'opinion à un moment donné, et un écart avec le résultat ne signifie pas nécessairement une erreur.</p>
     <ul class="sv-modal-howto">
@@ -1191,6 +1203,17 @@ body{font-family:var(--font);font-weight:500;-webkit-font-smoothing:antialiased}
   m.addEventListener('click', (e) => { if (e.target === m) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { e.stopPropagation(); close(); } }, true);
   const x = m.querySelector('.sv-modal-x'); if (x) setTimeout(() => x.focus(), 50);
+})();
+</script>
+<script>
+// logo Jarod : quelques battements à la fermeture de la fenêtre d'accueil, pour montrer qu'il est cliquable
+(() => {
+  const l = document.querySelector('.sv-logolink'), m = document.getElementById('bienvenue');
+  if (!l) return;
+  const beat = () => { l.classList.remove('sv-beat'); void l.offsetWidth; l.classList.add('sv-beat'); };
+  if (m) new MutationObserver(() => { if (m.hidden) setTimeout(beat, 400); }).observe(m, {attributes: true, attributeFilter: ['hidden']});
+  else setTimeout(beat, 800);
+  l.addEventListener('animationend', () => l.classList.remove('sv-beat'));
 })();
 </script>
 </body>
